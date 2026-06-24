@@ -22,7 +22,7 @@ function icon(status: StageStatus): string {
   return "•";
 }
 
-export default function RunProgress({ stages, counts }: { stages: StageState; counts: Record<string, number> }) {
+export default function RunProgress({ stages }: { stages: StageState }) {
   return (
     <div className="rounded-md border border-border bg-card p-4">
       <p className="kg-micro mb-2">Running pipelines…</p>
@@ -31,14 +31,10 @@ export default function RunProgress({ stages, counts }: { stages: StageState; co
           const status = stages[key];
           const color =
             status === "done" ? "text-emerald-400" : status === "running" ? "text-amber-400" : "text-muted-foreground";
-          const count = counts[key];
           return (
             <li key={key} className={`flex items-center gap-2 ${color}`}>
               <span className="w-4 text-center">{icon(status)}</span>
               <span>{label}</span>
-              {status === "done" && count !== undefined ? (
-                <span className="text-muted-foreground">— {count}</span>
-              ) : null}
             </li>
           );
         })}

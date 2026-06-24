@@ -18,7 +18,6 @@ export default function Home() {
   const [question, setQuestion] = useState("");
   const [running, setRunning] = useState(false);
   const [stages, setStages] = useState<StageState>(EMPTY_STAGES);
-  const [counts, setCounts] = useState<Record<string, number>>({});
   const [result, setResult] = useState<ComparisonResult | null>(null);
   const [error, setError] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -46,7 +45,6 @@ export default function Home() {
     setError("");
     setResult(null);
     setStages(EMPTY_STAGES);
-    setCounts({});
 
     try {
       const res = await fetch("/api/ask", {
@@ -71,9 +69,6 @@ export default function Home() {
           const evt = JSON.parse(line);
           if (evt.type === "stage") {
             setStages((s) => ({ ...s, [evt.stage]: evt.status }));
-            if (evt.status === "done" && typeof evt.count === "number") {
-              setCounts((c) => ({ ...c, [evt.stage]: evt.count }));
-            }
           } else if (evt.type === "result") {
             setResult(evt.result as ComparisonResult);
           } else if (evt.type === "error") {
@@ -118,7 +113,7 @@ export default function Home() {
 
           <div className="my-6 border-t border-border" />
 
-          {running && !result && <RunProgress stages={stages} counts={counts} />}
+          {running && !result && <RunProgress stages={stages} />}
 
           {error && (
             <Alert variant="destructive" className="mb-4">
