@@ -89,7 +89,7 @@ export default function Home() {
 
       <main className="md:ml-[24rem]">
         <div className="mx-auto max-w-5xl px-6 py-8">
-          <h1 className="mb-6 text-base font-bold text-slate-100">⚔️ RAG Method Comparison</h1>
+          <h1 className="mb-6 text-base font-bold text-slate-100">RAG Method Comparison</h1>
 
           {!ready && (
             <Alert variant="destructive" className="mb-4">
@@ -108,7 +108,7 @@ export default function Home() {
             className="mb-3 min-h-[90px] resize-y"
           />
           <Button onClick={run} disabled={!ready || running || !question.trim()} className="w-full">
-            {running ? "Running…" : "▶ Generate"}
+            {running ? "Running…" : "▶ Run Comparison"}
           </Button>
 
           <div className="my-6 border-t border-border" />
@@ -125,7 +125,7 @@ export default function Home() {
             <ComparisonPanel result={result} />
           ) : !running ? (
             <p className="text-sm text-muted-foreground">
-              Pick a question from the left and click <strong>▶ Generate</strong> to compare all three methods live.
+              Pick a question from the left and click <strong>▶ Run Comparison</strong> to compare all three methods live.
             </p>
           ) : null}
         </div>
