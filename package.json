@@ -7,7 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "ask": "tsx scripts/ask.ts"
+    "ask": "tsx scripts/ask.ts",
+    "build:chunks": "tsx scripts/chunkText.ts",
+    "build:vector": "tsx scripts/vectorIndex.ts",
+    "build:extract": "tsx scripts/extractGraph.ts",
+    "build:normalize": "tsx scripts/normalizeGraph.ts",
+    "build:repair": "tsx scripts/repairGraph.ts",
+    "build:import": "tsx scripts/importGraph.ts",
+    "build:eval": "tsx scripts/batchEval.ts",
+    "build:pipeline": "npm run build:chunks && npm run build:vector && npm run build:extract && npm run build:normalize && npm run build:repair && npm run build:import -- --clear"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
