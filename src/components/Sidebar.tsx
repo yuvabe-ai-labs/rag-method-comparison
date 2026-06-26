@@ -12,7 +12,7 @@ export default function Sidebar({ questions, onPick }: SidebarProps) {
   const categories = [...new Set(questions.map((q) => q.category).filter(Boolean))].sort();
 
   return (
-    <aside className="fixed left-0 top-0 z-40 hidden h-screen w-[24rem] overflow-y-auto border-r border-border bg-[#111520] px-3 py-5 md:block">
+    <aside className="fixed left-0 top-0 z-40 hidden h-screen w-[22rem] overflow-y-auto border-r border-border bg-[#111520] px-3 py-5 md:block">
       <p className="kg-micro mb-3 px-1">Categories</p>
       <Accordion className="w-full">
         {categories.map((cat) => {

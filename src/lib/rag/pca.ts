@@ -40,13 +40,18 @@ export function buildScatter(
   retrievedKeys: Set<string>,
 ): ScatterData {
   const { pca, coords, docIds, chunkIds, texts } = getPca();
-  const points: ScatterPoint[] = coords.map((xy, i) => ({
-    x: xy[0],
-    y: xy[1],
-    document_id: docIds[i],
-    text: texts[i],
-    retrieved: retrievedKeys.has(chunkKey(docIds[i], chunkIds[i])),
-  }));
+  // Only ship the chunks actually retrieved for this query (plus the query
+  // itself below). The PCA basis is still fit on the full corpus so the
+  // retrieved points keep meaningful relative positions.
+  const points: ScatterPoint[] = coords
+    .map((xy, i) => ({
+      x: xy[0],
+      y: xy[1],
+      document_id: docIds[i],
+      text: texts[i],
+      retrieved: retrievedKeys.has(chunkKey(docIds[i], chunkIds[i])),
+    }))
+    .filter((p) => p.retrieved);
 
   let query: { x: number; y: number } | null = null;
   if (queryEmbedding && queryEmbedding.length) {
