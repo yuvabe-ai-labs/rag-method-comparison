@@ -34,10 +34,12 @@ export async function POST(req: Request) {
         send({ type: "stage", stage: "graph", status: "running" });
         const vectorPromise = askQuestion(question).then((v) => {
           send({ type: "stage", stage: "vector", status: "done", count: (v.chunk_id || []).length });
+          send({ type: "answer", method: "vector", answer: String(v.answer ?? "") });
           return v;
         });
         const graphPromise = runGraphRag(question).then((g) => {
           send({ type: "stage", stage: "graph", status: "done", count: (g.graph_paths || []).length });
+          if (!g.error) send({ type: "answer", method: "graph", answer: String(g.answer ?? "") });
           return g;
         });
         const [vector, graph] = await Promise.all([vectorPromise, graphPromise]);
@@ -46,21 +48,25 @@ export async function POST(req: Request) {
         send({ type: "stage", stage: "hybrid", status: "running" });
         const hybrid = await runHybridFromResults(question, vector, graph);
         send({ type: "stage", stage: "hybrid", status: "done" });
+        send({ type: "answer", method: "hybrid", answer: String(hybrid.answer ?? "") });
 
-        send({ type: "stage", stage: "judge", status: "running" });
-        const evaluation = await evaluate(question, vector, graph, hybrid);
-        send({ type: "stage", stage: "judge", status: "done" });
-
-        const result = normalizeResult(0, cat, question, vector, graph, hybrid, evaluation);
-
-        // Build PCA scatter from the vector retrieval result (server-side).
+        // Visual evidence is ready as soon as retrieval is done — surface it
+        // right after the three answers and before the judge runs.
         const retrievedKeys = new Set<string>();
         const docs = vector.document_id || [];
         const chunks = vector.chunk_id || [];
         for (let i = 0; i < Math.min(docs.length, chunks.length); i++) {
           retrievedKeys.add(chunkKey(docs[i], chunks[i]));
         }
-        result.scatter = buildScatter(vector.query_embedding, retrievedKeys);
+        const scatter = buildScatter(vector.query_embedding, retrievedKeys);
+        send({ type: "evidence", scatter, graphPaths: graph.graph_paths ?? [] });
+
+        send({ type: "stage", stage: "judge", status: "running" });
+        const evaluation = await evaluate(question, vector, graph, hybrid);
+        send({ type: "stage", stage: "judge", status: "done" });
+
+        const result = normalizeResult(0, cat, question, vector, graph, hybrid, evaluation);
+        result.scatter = scatter;
 
         send({ type: "result", result });
       } catch (err) {

@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import Sidebar from "@/components/Sidebar";
-import RunProgress, { type StageState } from "@/components/RunProgress";
-import ComparisonPanel from "@/components/ComparisonPanel";
-import type { ComparisonResult, QuestionItem } from "@/lib/rag/types";
+import type { StageState } from "@/components/RunProgress";
+import ComparisonPanel, { type PartialAnswers } from "@/components/ComparisonPanel";
+import type { ComparisonResult, QuestionItem, ScatterData } from "@/lib/rag/types";
 
 const EMPTY_STAGES: StageState = { vector: "pending", graph: "pending", hybrid: "pending", judge: "pending" };
 
@@ -18,6 +18,9 @@ export default function Home() {
   const [question, setQuestion] = useState("");
   const [running, setRunning] = useState(false);
   const [stages, setStages] = useState<StageState>(EMPTY_STAGES);
+  const [answers, setAnswers] = useState<PartialAnswers>({});
+  const [scatter, setScatter] = useState<ScatterData | null>(null);
+  const [graphPaths, setGraphPaths] = useState<Record<string, unknown>[]>([]);
   const [result, setResult] = useState<ComparisonResult | null>(null);
   const [error, setError] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -44,6 +47,9 @@ export default function Home() {
     setRunning(true);
     setError("");
     setResult(null);
+    setAnswers({});
+    setScatter(null);
+    setGraphPaths([]);
     setStages(EMPTY_STAGES);
 
     try {
@@ -69,6 +75,11 @@ export default function Home() {
           const evt = JSON.parse(line);
           if (evt.type === "stage") {
             setStages((s) => ({ ...s, [evt.stage]: evt.status }));
+          } else if (evt.type === "answer") {
+            setAnswers((a) => ({ ...a, [evt.method]: String(evt.answer ?? "") }));
+          } else if (evt.type === "evidence") {
+            setScatter((evt.scatter as ScatterData) ?? null);
+            setGraphPaths((evt.graphPaths as Record<string, unknown>[]) ?? []);
           } else if (evt.type === "result") {
             setResult(evt.result as ComparisonResult);
           } else if (evt.type === "error") {
@@ -83,51 +94,58 @@ export default function Home() {
     }
   }, [question, running]);
 
+  const showPanel = running || Boolean(result);
+
   return (
     <div className="min-h-screen">
       <Sidebar questions={questions} onPick={onPick} />
 
-      <main className="md:ml-[24rem]">
-        <div className="mx-auto max-w-5xl px-6 py-8">
+      <main className="px-6 py-8 md:ml-[22rem]">
+        <div className="mx-auto max-w-6xl">
           <h1 className="mb-6 text-base font-bold text-slate-100">RAG Method Comparison</h1>
 
-          {!ready && (
-            <Alert variant="destructive" className="mb-4">
-              <AlertDescription>
-                Live mode needs these env vars: {missing.join(", ")}. Neo4j must also be running with the graph imported.
-              </AlertDescription>
-            </Alert>
-          )}
+      {!ready && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>
+            Live mode needs these env vars: {missing.join(", ")}. Neo4j must also be running with the graph imported.
+          </AlertDescription>
+        </Alert>
+      )}
 
-          <p className="kg-micro mb-1">Question</p>
-          <Textarea
-            ref={textareaRef}
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Type a question or pick one from the left…"
-            className="mb-3 min-h-[90px] resize-y"
-          />
-          <Button onClick={run} disabled={!ready || running || !question.trim()} className="w-full">
-            {running ? "Running…" : "▶ Run Comparison"}
-          </Button>
+      <p className="kg-micro mb-1">Question</p>
+      <Textarea
+        ref={textareaRef}
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        placeholder="Type a question or pick one below…"
+        className="mb-3 min-h-[90px] resize-y"
+      />
+      <Button onClick={run} disabled={!ready || running || !question.trim()} className="mb-4 w-full">
+        {running ? "Running…" : "▶ Run Comparison"}
+      </Button>
 
-          <div className="my-6 border-t border-border" />
+      <div className="my-6 border-t border-border" />
 
-          {running && !result && <RunProgress stages={stages} />}
+      {error && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>Pipeline failed: {error}</AlertDescription>
+        </Alert>
+      )}
 
-          {error && (
-            <Alert variant="destructive" className="mb-4">
-              <AlertDescription>Pipeline failed: {error}</AlertDescription>
-            </Alert>
-          )}
-
-          {result ? (
-            <ComparisonPanel result={result} />
-          ) : !running ? (
-            <p className="text-sm text-muted-foreground">
-              Pick a question from the left and click <strong>▶ Run Comparison</strong> to compare all three methods live.
-            </p>
-          ) : null}
+      {showPanel ? (
+        <ComparisonPanel
+          result={result}
+          question={question}
+          answers={answers}
+          scatter={scatter}
+          graphPaths={graphPaths}
+          stages={stages}
+        />
+      ) : !error ? (
+        <p className="text-sm text-muted-foreground">
+          Pick a question above and click <strong>▶ Run Comparison</strong> to compare all three methods live.
+        </p>
+      ) : null}
         </div>
       </main>
     </div>
