@@ -50,6 +50,21 @@ function TotalLabel({ total }: { total: number | null | undefined }) {
   return <span className="text-2xl font-bold">{str}</span>;
 }
 
+// Fix 2 — deterministic retrieval recall: did this method actually fetch the
+// gold bridge facts? Independent of the (possibly leaked) answer text.
+function RecallLine({ recall }: { recall: NonNullable<MethodResult["recall"]> }) {
+  const pct = Math.round(recall.recall * 100);
+  const tone = pct >= 80 ? "text-emerald-400" : pct >= 50 ? "text-amber-400" : "text-rose-400";
+  const tip = recall.missing.length
+    ? `Missing facts:\n• ${recall.missing.join("\n• ")}`
+    : "All gold facts retrieved";
+  return (
+    <p className={`text-xs font-medium ${tone}`} title={tip}>
+      🎯 Retrieval recall: {recall.covered}/{recall.total} ({pct}%)
+    </p>
+  );
+}
+
 function MethodColumn({
   label,
   icon,
@@ -78,6 +93,8 @@ function MethodColumn({
         </span>
         {method ? <TotalLabel total={method.total} /> : null}
       </div>
+
+      {method?.recall ? <RecallLine recall={method.recall} /> : null}
 
       <p className="text-sm font-semibold">Answer</p>
       {text ? <AnswerBox answer={text} /> : <Processing />}

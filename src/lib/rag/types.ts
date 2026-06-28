@@ -1,5 +1,7 @@
 // Shared types for the RAG pipeline.
 
+import type { RecallResult } from "./goldChunks";
+
 export interface StoredChunk {
   document_id: string;
   chunk_id: string;
@@ -51,6 +53,9 @@ export interface MethodResult {
   query_embedding?: number[] | null;
   scores?: Record<string, number | null>;
   total?: number | null;
+  // Fix 2 — retrieval recall vs the question's gold fact-groups (null if the
+  // question has no gold labels). Deterministic; ignores the answer text.
+  recall?: RecallResult | null;
 }
 
 export interface ComparisonResult {

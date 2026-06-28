@@ -2,6 +2,7 @@
 // Ported from frontend/pipelines.py:normalize_result + loaders.py:normalize_paths.
 
 import { RUBRIC_DIMS, RUBRIC_PREFIX, METHODS } from "./constants";
+import { computeRecall } from "./goldChunks";
 import type { VectorPayload } from "./vectorRag";
 import type { GraphPayload } from "./graphRag";
 import type { HybridPayload } from "./hybridRag";
@@ -90,6 +91,7 @@ export function normalizeResult(
     }
     methods[key].scores = scores;
     methods[key].total = block.total_score ?? null;
+    methods[key].recall = computeRecall(question, methods[key].chunk_ids);
   }
 
   return {
