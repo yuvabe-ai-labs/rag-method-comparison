@@ -8,6 +8,15 @@ interface SidebarProps {
   onPick: (question: string) => void;
 }
 
+// Questions where Vector RAG outperforms Graph RAG: the answer is a textual
+// attribute, numerical fact, or prose detail in a single passage — not an edge.
+const VECTOR_ADVANTAGE_QUESTIONS = [
+  "How tall is the Wall and what was it originally built to defend against?",
+  "What is House Baratheon's sigil and what are their words?",
+  "At which specific tournament did Rhaegar Targaryen take Lyanna Stark?",
+  "What vows does a man take when he joins the Night's Watch?",
+];
+
 export default function Sidebar({ questions, onPick }: SidebarProps) {
   const categories = [...new Set(questions.map((q) => q.category).filter(Boolean))].sort();
 
@@ -39,6 +48,19 @@ export default function Sidebar({ questions, onPick }: SidebarProps) {
           );
         })}
       </Accordion>
+
+      <p className="kg-micro mb-3 mt-6 px-1">Vector Advantage Questions</p>
+      <div className="flex flex-col">
+        {VECTOR_ADVANTAGE_QUESTIONS.map((q, i) => (
+          <button
+            key={i}
+            onClick={() => onPick(q)}
+            className="rounded px-2.5 py-2 text-left text-sm leading-relaxed text-[#8fa0b8] transition-colors hover:bg-accent hover:text-foreground"
+          >
+            {q}
+          </button>
+        ))}
+      </div>
     </aside>
   );
 }

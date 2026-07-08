@@ -1,0 +1,25 @@
+# VECTOR-ADVANTAGE Evaluation Questions (10)
+# Questions where Vector RAG outperforms Graph RAG: the answer is a textual
+# attribute, numerical fact, or prose description embedded in a single passage —
+# not a relationship to traverse.
+# Format: CATEGORY | QUESTION
+
+# ── Numerical facts ─────────────────────────────────────────────────────────
+NUMERICAL|How tall is the Wall and what was it originally built to defend against?
+
+# ── Textual attributes (sigil, motto, alias) ────────────────────────────────
+ATTRIBUTE|What is House Baratheon's sigil and what are their words?
+ATTRIBUTE|What nickname did Jaime Lannister earn, and what act caused it?
+ATTRIBUTE|What nickname was given to Olenna Tyrell and what was she known for?
+ATTRIBUTE|Why is Daenerys Targaryen called 'Stormborn'?
+
+# ── Incidental named details (tournament, weapon) ───────────────────────────
+INCIDENTAL|At which specific tournament did Rhaegar Targaryen take Lyanna Stark?
+INCIDENTAL|What specific weapon did Robert Baratheon use to kill Rhaegar Targaryen?
+
+# ── Descriptive explanations of substances/events ───────────────────────────
+DESCRIPTIVE|What is wildfire and what happened when it was used at the Battle of Blackwater Bay?
+
+# ── Prose enumerations with descriptions ────────────────────────────────────
+ENUMERATION|What are the three divisions of the Night's Watch and what does each one do?
+ENUMERATION|What vows does a man take when he joins the Night's Watch?

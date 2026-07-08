@@ -1,0 +1,49 @@
+# VECTOR-ADVANTAGE Evaluation Questions
+# Questions whose answers live in the passage prose but are NOT expressible as the
+# graph's 5 node types (Character, House, Place, Title, Event) or 14 relationship
+# types. Graph RAG has no typed path to traverse to these facts; Vector RAG matches
+# them by embedding similarity. Every question is verified present in passages/.
+# Format: CATEGORY | QUESTION
+
+# ── Category 1: House Attributes (words & sigils) ───────────────────────────
+# Mottos and sigils are plain text attributes — no node or edge represents them.
+
+ATTRIBUTE|What are the words and sigil of House Targaryen?
+ATTRIBUTE|What is the sigil of House Greyjoy and what are their words?
+ATTRIBUTE|What are the words of House Martell?
+
+# ── Category 2: Manner / Method of a Killing ────────────────────────────────
+# The KILLED edge captures who killed whom, never how. The method is only in prose.
+
+METHOD|How exactly did Khal Drogo kill Viserys Targaryen?
+METHOD|How did Robert Baratheon kill Rhaegar Targaryen at the Battle of the Trident?
+METHOD|How did Balon Greyjoy die?
+
+# ── Category 3: Motivation / Why ────────────────────────────────────────────
+# The relationship edge exists; the reason behind the act is narrative prose.
+
+MOTIVATION|Why did Littlefinger poison Jon Arryn?
+MOTIVATION|Why did Jaime Lannister kill the Mad King, despite his oath?
+MOTIVATION|Why did Tywin Lannister order the slaughter of House Reyne?
+
+# ── Category 4: Concepts & Objects (not modeled entity types) ───────────────
+# Wildfire, dragonglass, White Walkers, wights are none of the 5 node types,
+# so graph retrieval has nothing to seed on.
+
+CONCEPT|What is wildfire and how was it used at the Battle of Blackwater Bay?
+CONCEPT|What is dragonglass and what is it able to do?
+CONCEPT|What are White Walkers and how can a wight be stopped?
+
+# ── Category 5: Epithet Reasons & Definitions ───────────────────────────────
+# A nickname may be an alias on a node, but the explanation is prose.
+
+EPITHET|Why is Daenerys Targaryen called Stormborn?
+EPITHET|Why was Aerys II Targaryen known as the Mad King?
+EPITHET|Why is Jaime Lannister called the Kingslayer?
+
+# ── Category 6: Fuzzy Semantic (no named entity to anchor traversal) ─────────
+# No entity term for SEED_QUERY to match; vector matches on meaning instead.
+
+SEMANTIC|Which green substance burns even on water and was used to destroy an attacking fleet?
+SEMANTIC|What ancient tradition was violated at the Red Wedding?
+SEMANTIC|What weapon can be used to kill the ice creatures that threaten the realm from the north?
